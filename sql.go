@@ -11,7 +11,7 @@ import (
 	"strings"
 
 	"github.com/whosonfirst/go-ioutil"
-	wof_uri "github.com/whosonfirst/go-whosonfirst-uri"
+	wof_uri "github.com/whosonfirst/go-whosonfirst/v4/uri"
 )
 
 // readFunc is a function type to convert paths passed to the `Read` or `Exists` methods

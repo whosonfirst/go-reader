@@ -2,20 +2,10 @@ package reader
 
 import (
 	"context"
-	"fmt"
 	"io"
-	"net/url"
-	"sort"
-	"strings"
 
-	"github.com/aaronland/go-roster"
+	"github.com/aaronland/go-roster/v2"
 )
-
-var reader_roster roster.Roster
-
-// ReaderInitializationFunc is a function defined by individual reader package and used to create
-// an instance of that reader
-type ReaderInitializationFunc func(ctx context.Context, uri string) (Reader, error)
 
 // Reader is an interface for reading data from multiple sources or targets.
 type Reader interface {
@@ -27,76 +17,33 @@ type Reader interface {
 	ReaderURI(context.Context, string) string
 }
 
-// RegisterReader registers 'scheme' as a key pointing to 'init_func' in an internal lookup table
-// used to create new `Reader` instances by the `NewReader` method.
-func RegisterReader(ctx context.Context, scheme string, init_func ReaderInitializationFunc) error {
+// registry maps URI schemes to Reader initialization functions.
+var registry = roster.NewRegistry[Reader]()
 
-	err := ensureReaderRoster()
+// ReaderInitializationFunc is a function used to create a Reader from a URI.
+type ReaderInitializationFunc = roster.Factory[Reader]
+
+// MustRegisterReader is like RegisterReader but panics if registration fails.
+func MustRegisterReader(ctx context.Context, scheme string, fn ReaderInitializationFunc) {
+
+	err := RegisterReader(ctx, scheme, fn)
 
 	if err != nil {
-		return err
+		panic(err)
 	}
-
-	return reader_roster.Register(ctx, scheme, init_func)
 }
 
-func ensureReaderRoster() error {
-
-	if reader_roster == nil {
-
-		r, err := roster.NewDefaultRoster()
-
-		if err != nil {
-			return err
-		}
-
-		reader_roster = r
-	}
-
-	return nil
+// RegisterReader registers 'fn' as the function used to create Reader instances for 'scheme'.
+func RegisterReader(ctx context.Context, scheme string, fn ReaderInitializationFunc) error {
+	return registry.Register(ctx, scheme, fn)
 }
 
-// NewReader returns a new `Reader` instance configured by 'uri'. The value of 'uri' is parsed
-// as a `url.URL` and its scheme is used as the key for a corresponding `ReaderInitializationFunc`
-// function used to instantiate the new `Reader`. It is assumed that the scheme (and initialization
-// function) have been registered by the `RegisterReader` method.
+// NewReader returns a new Reader for 'uri', using the initialization function registered for its scheme.
 func NewReader(ctx context.Context, uri string) (Reader, error) {
-
-	u, err := url.Parse(uri)
-
-	if err != nil {
-		return nil, err
-	}
-
-	scheme := u.Scheme
-
-	i, err := reader_roster.Driver(ctx, scheme)
-
-	if err != nil {
-		return nil, err
-	}
-
-	init_func := i.(ReaderInitializationFunc)
-	return init_func(ctx, uri)
+	return registry.New(ctx, uri)
 }
 
-// ReaderSchemes returns the list of schemes that have been registered.
+// ReaderSchemes returns the list of registered reader schemes.
 func ReaderSchemes() []string {
-
-	ctx := context.Background()
-	schemes := []string{}
-
-	err := ensureReaderRoster()
-
-	if err != nil {
-		return schemes
-	}
-
-	for _, dr := range reader_roster.Drivers(ctx) {
-		scheme := fmt.Sprintf("%s://", strings.ToLower(dr))
-		schemes = append(schemes, scheme)
-	}
-
-	sort.Strings(schemes)
-	return schemes
+	return registry.Schemes(context.Background())
 }

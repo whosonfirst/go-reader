@@ -2,9 +2,10 @@ package reader
 
 import (
 	"context"
-	"github.com/whosonfirst/go-ioutil"
 	"io"
 	"os"
+
+	"github.com/whosonfirst/go-ioutil"
 )
 
 // Constant string value representing STDIN.
@@ -16,13 +17,7 @@ type StdinReader struct {
 }
 
 func init() {
-
-	ctx := context.Background()
-	err := RegisterReader(ctx, "stdin", NewStdinReader)
-
-	if err != nil {
-		panic(err)
-	}
+	MustRegisterReader(context.Background(), "stdin", NewStdinReader)
 }
 
 // NewStdinReader returns a new `Reader` instance for reading documents from STDIN,

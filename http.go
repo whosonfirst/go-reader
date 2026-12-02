@@ -30,12 +30,7 @@ func init() {
 	}
 
 	for _, s := range schemes {
-
-		err := RegisterReader(ctx, s, NewHTTPReader)
-
-		if err != nil {
-			panic(err)
-		}
+		MustRegisterReader(ctx, s, NewHTTPReader)
 	}
 }
 

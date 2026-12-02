@@ -21,15 +21,7 @@ type FileReader struct {
 }
 
 func init() {
-
-	ctx := context.Background()
-
-	err := RegisterReader(ctx, "fs", NewFileReader) // Deprecated
-
-	if err != nil {
-		panic(err)
-	}
-
+	MustRegisterReader(context.Background(), "fs", NewFileReader) // Deprecated
 }
 
 // NewFileReader returns a new `FileReader` instance for reading documents from local files on

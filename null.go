@@ -13,13 +13,7 @@ type NullReader struct {
 }
 
 func init() {
-
-	ctx := context.Background()
-	err := RegisterReader(ctx, "null", NewNullReader)
-
-	if err != nil {
-		panic(err)
-	}
+	MustRegisterReader(context.Background(), "null", NewNullReader)
 }
 
 // NewNullReader returns a new `FileReader` instance for reading documents from nowhere,
