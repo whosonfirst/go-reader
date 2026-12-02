@@ -22,13 +22,9 @@ type MultiReader struct {
 }
 
 func init() {
-	ctx := context.Background()
 	// Note: We are calling NewMultiReader until it gets renamed as
 	// NewMultiReaderFromReaders whenever we get around to releasing /v3
-	err := RegisterReader(ctx, "multi", NewMultiReaderFromURI)
-	if err != nil {
-		panic(err)
-	}
+	MustRegisterReader(context.Background(), "multi", NewMultiReaderFromURI)
 }
 
 // NewMultiReaderFromURIs returns a new `Reader` instance for reading documents from one or more `Reader` instances.

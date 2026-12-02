@@ -8,15 +8,7 @@ import (
 )
 
 func init() {
-
-	ctx := context.Background()
-
-	err := RegisterReader(ctx, "repo", NewRepoReader)
-
-	if err != nil {
-		panic(err)
-	}
-
+	MustRegisterReader(context.Background(), "repo", NewRepoReader)
 }
 
 // NewRepoReader is a convenience method to update 'uri' by appending a `data`

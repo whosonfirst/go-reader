@@ -8,15 +8,7 @@ import (
 )
 
 func init() {
-
-	ctx := context.Background()
-
-	err := RegisterReader(ctx, "cwd", NewCwdReader)
-
-	if err != nil {
-		panic(err)
-	}
-
+	MustRegisterReader(context.Background(), "cwd", NewCwdReader)
 }
 
 // NewFileReader returns a new `FileReader` instance for reading documents from the current
